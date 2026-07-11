@@ -165,7 +165,7 @@ function ScanResultScreen() {
     if (!eventDetails) return;
 
     const ticket = ticketId
-      ? participantData.data.tickets.find((t) => t._id === ticketId)
+      ? (participantData?.data?.tickets || []).find((t) => t._id === ticketId)
       : null;
 
     const isCurrentlyScanned = ticket ? ticket.isScanned : eventDetails.isScanned;

@@ -14,58 +14,89 @@ function ScannerScreen() {
     let scanner;
     let cancelled = false;
 
-    (async () => {
-      const { Html5Qrcode } = await import("html5-qrcode");
-      if (cancelled) return;
-
-      scanner = new Html5Qrcode("qr-reader");
-      scannerRef.current = scanner;
-
-      const onScanSuccess = (decodedText) => {
-        if (handledRef.current) return;
-        handledRef.current = true;
-
-        let scanData = decodedText;
-        // vCard format: extract the email like the mobile app does
-        if (decodedText.includes("BEGIN:VCARD")) {
-          const emailMatch = decodedText.match(/EMAIL[^:]*:(.*?)(?:\r?\n|$)/i);
-          if (emailMatch && emailMatch[1]) {
-            scanData = emailMatch[1].trim().toLowerCase();
-          }
+    const safeStop = async (s) => {
+      if (!s) return;
+      try {
+        // isScanning is true only while the camera is actively running;
+        // calling stop() otherwise throws and crashes the page.
+        if (s.isScanning) {
+          await s.stop();
         }
+        s.clear();
+      } catch (e) {
+        console.warn("Scanner stop/clear warning:", e);
+      }
+    };
 
-        if (navigator.vibrate) navigator.vibrate(80);
+    (async () => {
+      try {
+        const { Html5Qrcode } = await import("html5-qrcode");
+        if (cancelled) return;
 
-        scanner
-          .stop()
-          .catch(() => {})
-          .finally(() => {
+        scanner = new Html5Qrcode("qr-reader");
+        scannerRef.current = scanner;
+
+        const onScanSuccess = (decodedText) => {
+          if (handledRef.current) return;
+          handledRef.current = true;
+
+          let scanData = decodedText;
+          // vCard format: extract the email like the mobile app does
+          try {
+            if (decodedText.includes("BEGIN:VCARD")) {
+              const emailMatch = decodedText.match(
+                /EMAIL[^:]*:(.*?)(?:\r?\n|$)/i
+              );
+              if (emailMatch && emailMatch[1]) {
+                scanData = emailMatch[1].trim().toLowerCase();
+              }
+            }
+          } catch (e) {
+            console.warn("Error parsing scanned data:", e);
+          }
+
+          if (navigator.vibrate) navigator.vibrate(80);
+
+          // Fully stop the camera BEFORE navigating; unmounting the page
+          // while the scanner is still running crashes html5-qrcode.
+          safeStop(scanner).finally(() => {
+            scannerRef.current = null;
             router.push(`/scan-result?data=${encodeURIComponent(scanData)}`);
           });
-      };
+        };
 
-      try {
         await scanner.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 260, height: 260 } },
           onScanSuccess,
           () => {}
         );
+
+        // Page navigated away while the camera was starting up
+        if (cancelled) {
+          await safeStop(scanner);
+          scannerRef.current = null;
+        }
       } catch (err) {
         console.error("Camera start error:", err);
-        setError(
-          "Unable to access the camera. Please grant camera permission and reload."
-        );
+        if (!cancelled) {
+          setError(
+            "Unable to access the camera. Please grant camera permission and reload."
+          );
+        }
       }
     })();
 
     return () => {
       cancelled = true;
-      if (scannerRef.current) {
-        scannerRef.current.stop().catch(() => {});
+      const s = scannerRef.current;
+      scannerRef.current = null;
+      if (s) {
+        safeStop(s);
       }
     };
-  }, [router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="scanner-page">
