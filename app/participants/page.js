@@ -75,6 +75,7 @@ function ParticipantsScreen() {
   const [events, setEvents] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   const [totalCount, setTotalCount] = useState(0);
   const [scannedCount, setScannedCount] = useState(0);
@@ -94,6 +95,13 @@ function ParticipantsScreen() {
       ? selectedEventPartner
       : user?._id || user;
   }, [userType, selectedEventPartner, user]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     if (!partnerId) return;
@@ -118,7 +126,7 @@ function ParticipantsScreen() {
       const payload = {
         skip,
         per_page: perPage,
-        match: searchQuery,
+        match: debouncedSearch,
         IsActive: true,
         eventPartner: partnerId,
       };
@@ -126,7 +134,7 @@ function ParticipantsScreen() {
       if (entryValue !== "All") payload.isScanned = entryValue === "true";
       return payload;
     },
-    [searchQuery, partnerId, eventValue, entryValue]
+    [debouncedSearch, partnerId, eventValue, entryValue]
   );
 
   const fetchCounts = useCallback(async () => {
@@ -201,7 +209,7 @@ function ParticipantsScreen() {
       setParticipants([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventValue, entryValue, searchQuery, pageSize, partnerId]);
+  }, [eventValue, entryValue, debouncedSearch, pageSize, partnerId]);
 
   const loadNextPage = () => {
     if (loading || isFetchingMore || noMoreData || pageSize === "total") return;
@@ -251,6 +259,26 @@ function ParticipantsScreen() {
           <div className="filters-panel">
             {filtersVisible ? (
               <>
+                <div className="search-row">
+                  <span className="mi search-row-icon">search</span>
+                  <input
+                    className="text-input search-input"
+                    placeholder="Search by participant name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      className="search-clear-btn"
+                      onClick={() => setSearchQuery("")}
+                      title="Clear search"
+                    >
+                      <span className="mi">close</span>
+                    </button>
+                  ) : null}
+                </div>
+
                 <select
                   className="select-input"
                   value={eventValue}
@@ -308,12 +336,25 @@ function ParticipantsScreen() {
                 </div>
               </>
             ) : (
-              <input
-                className="text-input"
-                placeholder="Search participants..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+              <div className="search-row">
+                <span className="mi search-row-icon">search</span>
+                <input
+                  className="text-input search-input"
+                  placeholder="Search by participant name..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => setSearchQuery("")}
+                    title="Clear search"
+                  >
+                    <span className="mi">close</span>
+                  </button>
+                ) : null}
+              </div>
             )}
           </div>
 

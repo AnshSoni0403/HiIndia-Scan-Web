@@ -575,6 +575,46 @@ a {
   outline: none;
 }
 
+.search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.search-row .search-input {
+  margin-bottom: 0;
+  padding-left: 42px;
+  padding-right: 42px;
+}
+
+.search-row-icon {
+  position: absolute;
+  left: 14px;
+  color: #7f8c8d;
+  font-size: 20px !important;
+  pointer-events: none;
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: #7f8c8d;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.search-clear-btn:hover {
+  background: #f0f0f0;
+}
+
 .counts-row {
   display: flex;
   gap: 8px;
