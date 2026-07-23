@@ -127,6 +127,16 @@ function ScanResultScreen() {
           setIsLoading(false);
           return;
         }
+
+        // --- Allow Scan toggle (Event Partner) ---
+        if (exhibition.allowScan === false) {
+          playBeepSound();
+          setAccessDenied(
+            "Please scan on the day of the event. The event date has not started yet."
+          );
+          setIsLoading(false);
+          return;
+        }
       } else {
         handleInvalidQR();
         return;

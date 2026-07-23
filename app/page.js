@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuthContext } from "../src/context/AuthContext";
+import { assertScanAllowedBeforeOpen } from "../src/utils/scanAllow";
 
-function DashboardCard({ icon, title, color, onClick }) {
+function DashboardCard({ icon, title, color, onClick, disabled }) {
   return (
-    <button className="dash-card" style={{ background: color }} onClick={onClick}>
+    <button
+      className="dash-card"
+      style={{ background: color, opacity: disabled ? 0.7 : 1 }}
+      onClick={onClick}
+      disabled={disabled}
+    >
       <span className="card-icon">
         <span className="mi" style={{ fontSize: 44 }}>
           {icon}
@@ -20,8 +25,10 @@ function DashboardCard({ icon, title, color, onClick }) {
 
 export default function Homepage() {
   const router = useRouter();
-  const { user, mainLoading, logout } = useAuthContext();
+  const { user, userType, selectedEventPartner, mainLoading, logout } =
+    useAuthContext();
   const [showSplash, setShowSplash] = useState(true);
+  const [checkingScan, setCheckingScan] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setShowSplash(false), 1500);
@@ -33,6 +40,23 @@ export default function Homepage() {
       router.replace("/login");
     }
   }, [showSplash, mainLoading, user, router]);
+
+  const handleScanPress = async () => {
+    if (checkingScan) return;
+    setCheckingScan(true);
+    try {
+      const allowed = await assertScanAllowedBeforeOpen({
+        user,
+        userType,
+        selectedEventPartner,
+      });
+      if (allowed) {
+        router.push("/scanner");
+      }
+    } finally {
+      setCheckingScan(false);
+    }
+  };
 
   if (showSplash || mainLoading || !user) {
     return (
@@ -67,9 +91,10 @@ export default function Homepage() {
           />
           <DashboardCard
             icon="qr_code_scanner"
-            title="Scan"
+            title={checkingScan ? "Checking…" : "Scan"}
             color="#9C27B0"
-            onClick={() => router.push("/scanner")}
+            onClick={handleScanPress}
+            disabled={checkingScan}
           />
         </div>
 
