@@ -228,6 +228,27 @@ function ParticipantsScreen() {
   const selectedEventLabel =
     events.find((event) => event.value === eventValue)?.label || "Participants";
 
+  const userEmail = (user?.email || user?.Email || user?.emailId || "").toLowerCase();
+  const isHiIndiaLive = userEmail === "hiindialive@gmail.com";
+
+  if (!isHiIndiaLive) {
+    return (
+      <div className="gradient-bg">
+        <div className="page" style={{ textAlign: "center", padding: "60px 20px" }}>
+          <span className="mi" style={{ fontSize: 64, color: "#FFA000" }}>lock</span>
+          <h2 style={{ color: "#fff", marginTop: 16 }}>Access Denied</h2>
+          <p style={{ color: "#aaa", marginTop: 8 }}>Only authorized users can view participant scan counts.</p>
+          <button
+            onClick={() => router.push("/")}
+            style={{ marginTop: 24, padding: "10px 24px", background: "#007BFF", border: "none", borderRadius: 8, color: "#fff", cursor: "pointer", fontSize: 16 }}
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="gradient-bg">
       <div className="page">

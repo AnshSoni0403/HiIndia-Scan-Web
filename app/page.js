@@ -27,6 +27,8 @@ export default function Homepage() {
   const router = useRouter();
   const { user, userType, selectedEventPartner, mainLoading, logout } =
     useAuthContext();
+  const userEmail = (user?.email || user?.Email || user?.emailId || "").toLowerCase();
+  const isHiIndiaLive = userEmail === "hiindialive@gmail.com";
   const [showSplash, setShowSplash] = useState(true);
   const [checkingScan, setCheckingScan] = useState(false);
 
@@ -83,12 +85,14 @@ export default function Homepage() {
             color="#4CAF50"
             onClick={() => router.push("/events")}
           />
-          <DashboardCard
-            icon="group"
-            title="Participants Scan Count"
-            color="#FF9800"
-            onClick={() => router.push("/participants")}
-          />
+          {isHiIndiaLive && (
+            <DashboardCard
+              icon="group"
+              title="Participants Scan Count"
+              color="#FF9800"
+              onClick={() => router.push("/participants")}
+            />
+          )}
           <DashboardCard
             icon="qr_code_scanner"
             title={checkingScan ? "Checking…" : "Scan"}
